@@ -286,7 +286,13 @@ void main() {
 
   test('after a renderer, the next local play reloads the current song',
       () async {
+    player.queue.add(song('a'));
+    await player.adoptTrackAt(0);
+    await player.play();
+    await until(() => audio.player.loads.isNotEmpty, 'a loaded locally');
+    await player.pause();
     expect(player.localSourceStale, isFalse);
+
     expect(await upnp.connect(renderer.device), isTrue);
     await pumpEventQueue();
     expect(player.localSourceStale, isTrue,
@@ -296,5 +302,11 @@ void main() {
     await pumpEventQueue();
     expect(player.localSourceStale, isTrue,
         reason: 'disconnecting does not make the old local source current');
+
+    final loads = audio.player.loads.length;
+    await player.play();
+    await until(() => audio.player.loads.length > loads,
+        'the current song is reloaded, not the source from before resumed');
+    expect(player.localSourceStale, isFalse);
   });
 }
