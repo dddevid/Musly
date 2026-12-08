@@ -9,6 +9,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'l10n/app_localizations.dart';
 import 'models/server_config.dart';
@@ -319,6 +320,23 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _checkOnboarding();
     _checkUpdateOnStartup();
+    _requestNotificationPermissionOnAndroid();
+  }
+
+  Future<void> _requestNotificationPermissionOnAndroid() async {
+    if (kIsWeb ||
+        !Platform.isAndroid ||
+        Platform.environment.containsKey('FLUTTER_TEST')) {
+      return;
+    }
+    try {
+      final status = await Permission.notification.status;
+      if (status.isDenied) {
+        await Permission.notification.request();
+      }
+    } catch (e) {
+      debugPrint('Failed to request notification permission: $e');
+    }
   }
 
   void _checkUpdateOnStartup() {

@@ -512,50 +512,68 @@ jobs:
           path: build/macos/Build/Products/Release/
           if-no-files-found: error
 
-  # Create Release with all artifacts
+  # Build Tizen Native (TPK)
   build-tizen:
     runs-on: ubuntu-latest
     needs: check-secrets
     steps:
       - uses: actions/checkout@v4
-      
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: 'stable'
-          
+
       - name: Install dependencies
         run: flutter pub get
-        
-      - name: Setup Tizen Studio CLI
+
+      - name: Setup Tizen Studio CLI & Tizen 8.0 SDK
         run: |
-          wget -q http://download.tizen.org/sdk/Installer/tizen-studio_5.1/web-cli_Tizen_Studio_5.1_ubuntu-64.bin -O tizen_installer.bin || true
-          chmod +x tizen_installer.bin || true
-          ./tizen_installer.bin --accept-license ~/tizen-studio || true
-          echo "$HOME/tizen-studio/tools/ide/bin" >> $GITHUB_PATH
-        continue-on-error: true
-          
+          sudo apt-get update
+          sudo apt-get install -y curl pciutils zip libncurses5 python3
+          wget -q http://download.tizen.org/sdk/Installer/tizen-studio_5.1/web-cli_Tizen_Studio_5.1_ubuntu-64.bin -O tizen_installer.bin
+          chmod +x tizen_installer.bin
+          ./tizen_installer.bin --accept-license "$HOME/tizen-studio"
+          rm -f tizen_installer.bin
+          "$HOME/tizen-studio/package-manager/package-manager-cli.bin" install --accept-license \
+            NativeCLI \
+            NativeToolchain-Gcc-9.2 \
+            TIZEN-8.0-NativeAppDevelopment-CLI \
+            Certificate-Manager \
+            cert-add-on
+          echo "TIZEN_SDK=$HOME/tizen-studio" >> "$GITHUB_ENV"
+          echo "$HOME/tizen-studio/tools/ide/bin" >> "$GITHUB_PATH"
+          echo "$HOME/tizen-studio/tools" >> "$GITHUB_PATH"
+
       - name: Setup Flutter Tizen
         run: |
-          git clone https://github.com/flutter-tizen/flutter-tizen.git $HOME/flutter-tizen || true
-          echo "$HOME/flutter-tizen/bin" >> $GITHUB_PATH
-        continue-on-error: true
-          
+          git clone --depth 1 https://github.com/flutter-tizen/flutter-tizen.git "$HOME/flutter-tizen"
+          echo "$HOME/flutter-tizen/bin" >> "$GITHUB_PATH"
+
       - name: Build Tizen Native (TPK)
         run: |
-          export TIZEN_SDK=$HOME/tizen-studio
-          if [ -f "$HOME/flutter-tizen/bin/flutter-tizen" ]; then
-            $HOME/flutter-tizen/bin/flutter-tizen build tpk --release || true
-          fi
-        continue-on-error: true
-          
+          export TIZEN_SDK="$HOME/tizen-studio"
+          flutter-tizen build tpk --release --device-profile common
+          ls -lh build/tizen/tpk/
+
       - name: Upload Tizen Native Build
         uses: actions/upload-artifact@v4
         with:
           name: tizen-native-build
           path: build/tizen/tpk/*.tpk
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   release:
     runs-on: ubuntu-latest
@@ -612,7 +630,6 @@ jobs:
         with:
           name: tizen-native-build
           path: artifacts/tizen-native/
-        continue-on-error: true
 
       - name: Package Windows
         run: |

@@ -5,6 +5,49 @@ All notable changes to Musly will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-08
+
+### Added
+
+- **Lidarr, MusicBrainz & ListenBrainz Discovery (#286)**
+  - Added Lidarr integration and MusicBrainz/ListenBrainz discovery support.
+- **Inline Bilingual Lyrics Translation (#285)**
+  - Added inline bilingual translation for synchronized and unsynchronized lyrics.
+- **Customizable Music Visualizer (#284)**
+  - Added customizable music visualizer in Now Playing and Display Settings.
+- **Configurable Offline Download Quality (#273)**
+  - Added download quality setting for offline track downloads.
+- **Manual Check for Updates (#269)**
+  - Added manual "Check for Updates" button in Settings.
+- **Now Playing Quick Open & Layout Mode (#278)**
+  - Allowed opening Now Playing directly from the player bar and added a layout mode setting.
+- **Queue & Playlist Management (#276)**
+  - Added queue song removal, 1-song similar tracks generation, and "Remove song from playlist" action in the song options modal.
+- **Liquid Glass UI & Platform-Adaptive Icons**
+  - Implemented Liquid Glass blur and content under-scroll layering.
+  - Switched to platform-adaptive SF/Cupertino icons on iOS/macOS and Material icons on other platforms.
+- **Homebrew Cask Support (#228)**
+  - Added `Casks/musly.rb` for installing Musly on macOS via Homebrew (`brew tap dddevid/musly https://github.com/dddevid/Musly && brew install --cask musly`).
+
+### Fixed
+
+- **Android Playback Notification (#291)**
+  - Requested runtime `POST_NOTIFICATIONS` permission on Android 13+ so background playback notifications appear in the status bar and notification shade.
+- **Tizen Native (`.tpk`) Release Build**
+  - Installed `TIZEN-8.0-NativeAppDevelopment-CLI`, GCC toolchain, and .NET SDK in the CI `build-tizen` job so `.tpk` packages are built and uploaded to GitHub Releases.
+- **Android & Media Controls (#288, #275, #294)**
+  - Fixed cold-start media button playback, back swipe closing Now Playing instead of underlying pages, and releasing the Android wake lock 5 minutes after playback stops.
+- **UPnP / DLNA Hardening (#270, #294)**
+  - Hardened volume event handling, dropped stale poll results from disconnected renderers, and preserved renderer state across idle wake lock release.
+- **Offline Downloads & Android Auto (#287, #289, #290, #293)**
+  - Fixed Downloads screen finding `OfflineService`, offline playlist track listing without connection, top-up downloads for newly added playlist tracks, and faster offline mode prompt when the server is unreachable.
+- **Audio Player & Seeking (#271, #272)**
+  - Supported reliable range seeking on long streaming tracks and applied pitch when preserve pitch is toggled.
+- **YouTube / Web Stream & UI Polish (#279, #280, #283, #277)**
+  - Fixed artist info and screen navigation in web stream mode, prevented space bar shortcut from toggling playback while typing, preserved natural aspect ratio for wide cover art, and refined motion/accessibility/contrast across light and dark modes.
+- **Translations**
+  - Updated translations from Crowdin.
+
 ## [2.0.3] - 2026-10-18
 
 ### Added

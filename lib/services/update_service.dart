@@ -100,7 +100,7 @@ class ReleaseInfo {
 }
 
 class UpdateService {
-  static const String currentVersion = '2.0.3';
+  static const String currentVersion = '2.1.0';
 
   static const String _apiUrl =
       'https://api.github.com/repos/dddevid/Musly/releases/latest';
