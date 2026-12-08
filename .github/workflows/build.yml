@@ -548,15 +548,15 @@ jobs:
       - name: Setup Tizen Studio CLI & Tizen 8.0 SDK
         run: |
           sudo apt-get update
-          sudo apt-get install -y software-properties-common curl pciutils zip python3 gnome-keyring dbus-x11 libsecret-tools
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y software-properties-common curl pciutils zip python3 gnome-keyring dbus-x11 libsecret-tools
           sudo add-apt-repository -y ppa:deadsnakes/ppa
           sudo apt-get update
-          sudo apt-get install -y python3.8 libpython3.8
-          wget -q https://download.tizen.org/sdk/Installer/tizen-sdk_10.0/web-cli_Tizen_SDK_10.0_ubuntu-64.bin -O tizen_installer.bin
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y python3.8 libpython3.8
+          wget -q --tries=3 --read-timeout=30 https://download.tizen.org/sdk/Installer/tizen-sdk_10.0/web-cli_Tizen_SDK_10.0_ubuntu-64.bin -O tizen_installer.bin
           chmod +x tizen_installer.bin
           ./tizen_installer.bin --accept-license "$HOME/tizen-studio"
           rm -f tizen_installer.bin
-          DEBIAN_FRONTEND=noninteractive yes | timeout 600 "$HOME/tizen-studio/package-manager/package-manager-cli.bin" install --accept-license \
+          timeout 600 "$HOME/tizen-studio/package-manager/package-manager-cli.bin" install --accept-license \
             NativeCLI \
             NativeToolchain-Gcc-9.2 \
             TIZEN-8.0-NativeAppDevelopment-CLI \
