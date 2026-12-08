@@ -574,10 +574,14 @@ jobs:
         run: |
           export TIZEN_SDK="$HOME/tizen-studio"
           export PATH="$HOME/tizen-studio/tools/ide/bin:$HOME/tizen-studio/tools:$PATH"
-          tizen certificate -a Musly -p musly1234 -f author
-          openssl pkcs12 -in "$HOME/tizen-studio-data/keystore/author/author.p12" -passin pass:musly1234 -nodes -out /tmp/author.pem
-          openssl pkcs12 -export -in /tmp/author.pem -out "$HOME/tizen-studio-data/keystore/author/author.p12" -passout pass: -legacy
-          rm -f /tmp/author.pem
+          mkdir -p "$HOME/tizen-studio-data/keystore/author"
+          openssl req -x509 -newkey rsa:2048 -nodes \
+            -keyout /tmp/author.key -out /tmp/author.crt -days 3650 \
+            -subj "/CN=Musly"
+          openssl pkcs12 -export -in /tmp/author.crt -inkey /tmp/author.key \
+            -out "$HOME/tizen-studio-data/keystore/author/author.p12" \
+            -name "Musly" -passout pass: -legacy
+          rm -f /tmp/author.key /tmp/author.crt
           tizen security-profiles add -n musly -a "$HOME/tizen-studio-data/keystore/author/author.p12" -p ""
           flutter-tizen build tpk --release --device-profile common --security-profile musly
           ls -lh build/tizen/tpk/
