@@ -31,6 +31,12 @@ jobs:
     needs: check-secrets
     steps:
       - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
       
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -542,7 +548,7 @@ jobs:
       - name: Setup Tizen Studio CLI & Tizen 8.0 SDK
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl pciutils zip libncurses5 python3
+          sudo apt-get install -y curl pciutils zip python3
           wget -q http://download.tizen.org/sdk/Installer/tizen-studio_5.1/web-cli_Tizen_Studio_5.1_ubuntu-64.bin -O tizen_installer.bin
           chmod +x tizen_installer.bin
           ./tizen_installer.bin --accept-license "$HOME/tizen-studio"
