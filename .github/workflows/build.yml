@@ -549,7 +549,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y curl pciutils zip python3
-          wget -q https://download.tizen.org/sdk/Installer/tizen-sdk_8.0/web-cli_Tizen_SDK_8.0_ubuntu-64.bin -O tizen_installer.bin
+          wget -q https://download.tizen.org/sdk/Installer/tizen-sdk_10.0/web-cli_Tizen_SDK_10.0_ubuntu-64.bin -O tizen_installer.bin
           chmod +x tizen_installer.bin
           ./tizen_installer.bin --accept-license "$HOME/tizen-studio"
           rm -f tizen_installer.bin
