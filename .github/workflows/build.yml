@@ -548,7 +548,7 @@ jobs:
       - name: Setup Tizen Studio CLI & Tizen 8.0 SDK
         run: |
           sudo apt-get update
-          sudo apt-get install -y software-properties-common curl pciutils zip python3
+          sudo apt-get install -y software-properties-common curl pciutils zip python3 gnome-keyring dbus-x11 libsecret-tools
           sudo add-apt-repository -y ppa:deadsnakes/ppa
           sudo apt-get update
           sudo apt-get install -y python3.8 libpython3.8
@@ -574,16 +574,13 @@ jobs:
         run: |
           export TIZEN_SDK="$HOME/tizen-studio"
           export PATH="$HOME/tizen-studio/tools/ide/bin:$HOME/tizen-studio/tools:$PATH"
-          mkdir -p "$HOME/tizen-studio-data/keystore/author"
-          openssl req -x509 -newkey rsa:2048 -nodes \
-            -keyout /tmp/author.key -out /tmp/author.crt -days 3650 \
-            -subj "/CN=Musly"
-          openssl pkcs12 -export -in /tmp/author.crt -inkey /tmp/author.key \
-            -out "$HOME/tizen-studio-data/keystore/author/author.p12" \
-            -name "Musly" -passout pass: -legacy
-          rm -f /tmp/author.key /tmp/author.crt
-          tizen security-profiles add -n musly -a "$HOME/tizen-studio-data/keystore/author/author.p12" -p ""
-          flutter-tizen build tpk --release --device-profile common --security-profile musly
+          dbus-run-session -- bash -c '
+            set -e
+            eval "$(printf "\n" | gnome-keyring-daemon --unlock --components=secrets)" || true
+            tizen certificate -a Musly -p musly1234 -f author
+            tizen security-profiles add -n musly -a "$HOME/tizen-studio-data/keystore/author/author.p12" -p musly1234
+            flutter-tizen build tpk --release --device-profile common --security-profile musly
+          '
           ls -lh build/tizen/tpk/
 
       - name: Upload Tizen Native Build
