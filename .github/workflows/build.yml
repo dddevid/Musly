@@ -556,12 +556,11 @@ jobs:
           chmod +x tizen_installer.bin
           ./tizen_installer.bin --accept-license "$HOME/tizen-studio"
           rm -f tizen_installer.bin
-          "$HOME/tizen-studio/package-manager/package-manager-cli.bin" install --accept-license \
+          DEBIAN_FRONTEND=noninteractive yes | timeout 600 "$HOME/tizen-studio/package-manager/package-manager-cli.bin" install --accept-license \
             NativeCLI \
             NativeToolchain-Gcc-9.2 \
             TIZEN-8.0-NativeAppDevelopment-CLI \
-            Certificate-Manager \
-            cert-add-on
+            cert-add-on || true
           echo "TIZEN_SDK=$HOME/tizen-studio" >> "$GITHUB_ENV"
           echo "$HOME/tizen-studio/tools/ide/bin" >> "$GITHUB_PATH"
           echo "$HOME/tizen-studio/tools" >> "$GITHUB_PATH"
