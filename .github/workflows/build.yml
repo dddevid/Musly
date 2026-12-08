@@ -573,7 +573,10 @@ jobs:
       - name: Build Tizen Native (TPK)
         run: |
           export TIZEN_SDK="$HOME/tizen-studio"
-          flutter-tizen build tpk --release --device-profile common
+          export PATH="$HOME/tizen-studio/tools/ide/bin:$HOME/tizen-studio/tools:$PATH"
+          tizen certificate -a Musly -p musly1234 -f author
+          tizen security-profiles add -n musly -a "$HOME/tizen-studio-data/keystore/author/author.p12" -p musly1234
+          flutter-tizen build tpk --release --device-profile common --security-profile musly
           ls -lh build/tizen/tpk/
 
       - name: Upload Tizen Native Build
