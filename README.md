@@ -1,105 +1,82 @@
-# Musly
+<div align="center">
 
-A free, cross-platform music player and streaming client for self-hosted libraries, web streams, and local audio files.
+<img width="720" src="https://art.maximjsx.com/api/banner?title=Musly&font=poppins&layout=split&backdrop=flat&colors=ffffff,ffffff&background=000000,e0342f,2a0a0a&logo=https%3A%2F%2Fraw.githubusercontent.com%2Fdddevid%2FMusly%2Fmaster%2Fassets%2FMusly%2520Icon.png&subtitle=Your%20server,%20the%20web%20and%20your%20files&height=280" alt="Musly">
 
-[Website](https://musly.devid.lol) · [Releases & Downloads](https://github.com/dddevid/Musly/releases) · [Discord Community](https://discord.gg/k9FqpbT65M) · [Crowdin Translations](https://crowdin.com/project/musly)
+A free music player and streaming client for self-hosted libraries, web streams and local audio files.
 
----
+[![Release](https://img.shields.io/github/v/release/dddevid/Musly?color=e0342f)](https://github.com/dddevid/Musly/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/dddevid/Musly/total?color=e0342f)](https://github.com/dddevid/Musly/releases)
+[![Stars](https://img.shields.io/github/stars/dddevid/Musly?style=flat&color=111111)](https://github.com/dddevid/Musly/stargazers)
+[![Languages](https://img.shields.io/badge/languages-27-111111)](https://crowdin.com/project/musly)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-111111)](LICENSE)
 
-<p align="center">
-  <img src="screenshots/Screenshot_20260101_024726.png" width="200" alt="Musly Home Screen" />
-  <img src="screenshots/Screenshot_20260101_024746.png" width="200" alt="Now Playing Screen" />
-  <img src="screenshots/Screenshot_20260101_024751.png" width="200" alt="Synchronized Lyrics" />
-  <img src="screenshots/Screenshot_20260101_024803.png" width="200" alt="Library View" />
-</p>
+<a href="https://github.com/dddevid/Musly/releases/latest"><img height="46" src="https://art.maximjsx.com/api/button?text=Download&color=e0342f&icon=play" alt="Download"></a>
 
----
+[Website](https://musly.devid.lol) | [Releases](https://github.com/dddevid/Musly/releases) | [Discord](https://discord.gg/k9FqpbT65M) | [Translate](https://crowdin.com/project/musly) | [Changelog](CHANGELOG.md)
 
-## Supported Music Sources & Servers
+<img width="24%" src="https://art.maximjsx.com/api/frame?image=https%3A%2F%2Fraw.githubusercontent.com%2Fdddevid%2FMusly%2Fmaster%2Fscreenshots%2FScreenshot_20260101_024726.png&kind=phone&width=300" alt="Home screen">
+<img width="24%" src="https://art.maximjsx.com/api/frame?image=https%3A%2F%2Fraw.githubusercontent.com%2Fdddevid%2FMusly%2Fmaster%2Fscreenshots%2FScreenshot_20260101_024746.png&kind=phone&width=300" alt="Now playing">
+<img width="24%" src="https://art.maximjsx.com/api/frame?image=https%3A%2F%2Fraw.githubusercontent.com%2Fdddevid%2FMusly%2Fmaster%2Fscreenshots%2FScreenshot_20260101_024751.png&kind=phone&width=300" alt="Synced lyrics">
+<img width="24%" src="https://art.maximjsx.com/api/frame?image=https%3A%2F%2Fraw.githubusercontent.com%2Fdddevid%2FMusly%2Fmaster%2Fscreenshots%2FScreenshot_20260101_024803.png&kind=phone&width=300" alt="Connecting to a server">
 
-Musly connects to a wide variety of music sources in a single client:
+</div>
 
-- **Web Stream**: Direct music search and on-demand streaming from open web sources. No server, user account, or login required, search for songs, discover tracks, create local playlists, cache audio locally, and get time-synced lyrics automatically.
-- **Navidrome**: Full Subsonic API support for browsing albums, artists, playlists, genres, and favorites.
-- **Jellyfin & Emby**: Direct API connection with user authentication and media library browsing.
-- **Subsonic / Airsonic / Gonic**: Standard Subsonic API compatible servers.
-- **Internet Radio**: Directory of thousands of live internet radio stations worldwide powered by Radio Browser, plus custom stream URLs.
-- **Local Audio Files**: Direct device storage playback supporting MP3, FLAC, AAC, WAV, OGG, OPUS, and M4A.
+## Where your music comes from
 
----
+| Source | What you need |
+|---|---|
+| Navidrome, Subsonic, Airsonic, Gonic | Server address, user name and password |
+| Jellyfin, Emby | Server address, user name and password |
+| Web stream | Nothing, search and play without a server or an account |
+| Local files | A folder with MP3, FLAC, AAC, WAV, OGG, OPUS or M4A files |
+| Internet radio | Nothing, thousands of stations from Radio Browser, or your own stream address |
 
-## Supported Platforms
+You pick one when you first open the app.
 
-Musly is built with Flutter and runs natively across desktop, mobile, and TV:
+## Install
 
-- **Linux**: Available across all major distribution ecosystems:
-  - `.deb` (Debian, Ubuntu, Linux Mint)
-  - `.rpm` (Fedora, RHEL, openSUSE)
-  - `.pkg.tar.zst` (Arch Linux, Manjaro)
-  - `.AppImage` (Universal standalone executable for any distribution)
-  - `.flatpak` (Flatpak standalone bundle)
-  - `.snap` (Snap package)
-  - `.tar.gz` (Portable standalone archive)
-- **Windows**: Windows 10/11 setup installer (`musly-setup.exe`) and portable standalone archive (`musly-windows.zip`).
-- **macOS**: Drag-and-drop installer (`musly-macos.dmg`) for Apple Silicon and Intel Macs.
-- **iOS**: Sideloadable IPA (`musly-ios.ipa` via AltStore, Sideloadly, or similar), supporting iOS 15.0 and newer.
-- **Android**: Universal APK (`app-release.apk`) supporting phones, tablets, foldables, and Android Auto integration.
-- **Tizen**: Native Smart TV package (`.tpk`) for Samsung TVs (Tizen 4.0+ / 2018 or newer).
-- **Web**: Progressive web client.
+Everything is on the [releases page](https://github.com/dddevid/Musly/releases/latest).
 
-Download the latest version for your platform from [GitHub Releases](https://github.com/dddevid/Musly/releases/latest).
+| System | File |
+|---|---|
+| Android | `app-release.apk`, also for tablets, foldables and Android Auto |
+| iOS 15 or newer | `musly-ios.ipa`, sideloaded with AltStore, Sideloadly or similar |
+| Windows 10 and 11 | `musly-setup.exe`, or `musly-windows.zip` without an installer |
+| macOS | `musly-macos.dmg` for Apple Silicon and Intel |
+| Debian, Ubuntu, Mint | `.deb` |
+| Fedora, RHEL, openSUSE | `.rpm` |
+| Arch, Manjaro | `.pkg.tar.zst` |
+| Any Linux | `.AppImage`, `.snap` or `.tar.gz` |
+| Samsung TV with Tizen 4.0 or newer (2018 and later) | `.tpk` |
 
----
+On macOS you can also use Homebrew:
+
+```bash
+brew tap dddevid/musly https://github.com/dddevid/Musly
+brew install --cask musly
+```
+
+> [!IMPORTANT]
+> Do not redistribute or publish this app to commercial application stores.
 
 ## Features
 
-### Audio & Playback
-- Gapless playback and ReplayGain loudness normalization.
-- Smart radio queues with auto-refill based on your favorite tracks and artists.
-- Sleep timer, custom playback speeds, and loop/repeat modes.
-- Media session integration (system media controls, lock screen player, headphone buttons).
+| Area | What it does |
+|---|---|
+| Playback | Gapless playback, ReplayGain, playback speed, repeat modes, sleep timer, a visualizer and radio queues that refill from tracks and artists you like |
+| Lyrics | Time-synced, tap a line to jump to it, inline translation, and a fullscreen view on desktop |
+| Offline | Download tracks, albums and playlists in the quality you choose, local playlists and cache limits |
+| Playlists | Import public Spotify and YouTube Music playlists from their link, without logging in |
+| Casting | UPnP, DLNA and other cast devices on your network |
+| Desktop | Sidebar layout, tray icon, media keys (SMTC on Windows, MPRIS on Linux), Discord Rich Presence and the Spotverlay overlay |
+| Look | Material You colors from the album cover or the system, light, dark and OLED black themes |
+| Discovery | Lidarr, MusicBrainz and ListenBrainz |
+| Statistics | Musly Wrapped with your listening time, top genres and a yearly review |
 
-### Synchronized Lyrics
-- Time-synced lyrics with interactive tap-to-seek.
-- Desktop fullscreen lyrics view with smooth auto-scroll.
-- Automatic screen wake lock control while lyrics are open.
+## Build it yourself
 
-### Desktop Experience
-- Dedicated desktop layout with persistent sidebar and collapsible navigation.
-- Desktop player bar with direct playlist navigation and track options.
-- Spotverlay desktop overlay integration.
-- System tray and media key support (SMTC on Windows, MPRIS on Linux).
+Musly is made with Flutter.
 
-### Offline & Portability
-- Download individual tracks, entire albums, and playlists for offline playback.
-- Local playlist management independent of remote servers.
-- Granular cache controls and storage management.
-
-### Casting & Remote Control
-- Cast audio to UPnP, DLNA, and network cast devices directly from the app.
-
-### Customization & Stats
-- Material 3 Dynamic Colors (Material You) that adapt to album artwork or system accents.
-- Light, dark, and true OLED black themes.
-- Musly Wrapped: in-app listening statistics, top genres, and yearly rewind summaries.
-
----
-
-## Getting Started
-
-1. Download Musly for your operating system from the [Releases page](https://github.com/dddevid/Musly/releases/latest).
-2. Launch the app and pick your music source:
-   - **Self-Hosted Server** (Navidrome, Subsonic, Jellyfin, Emby): enter your server URL, username, and password.
-   - **Web Stream**: start searching and streaming immediately with zero setup.
-   - **Local Storage**: select your music folder to index audio files.
-   - **Internet Radio**: explore live stations by genre or country.
-3. Tap **Connect** and start listening.
-
----
-
-## Building from Source
-
-### Setup
 ```bash
 git clone https://github.com/dddevid/Musly.git
 cd Musly
@@ -107,33 +84,13 @@ flutter pub get
 flutter run
 ```
 
----
+## Help out
 
-## Translations
-
-Musly is translated into 27 languages thanks to community contributors on Crowdin:
-
-- [Contribute Translations on Crowdin](https://crowdin.com/project/musly)
-- See [TRANSLATIONS.md](TRANSLATIONS.md) for contribution guidelines.
-
----
-
-## Community
-
-Have questions, feedback, or ideas?
-- Join the [Musly Discord](https://discord.gg/k9FqpbT65M) community.
-- Report bugs or submit feature requests on [GitHub Issues](https://github.com/dddevid/Musly/issues).
-
----
+Translations are done on [Crowdin](https://crowdin.com/project/musly), where volunteers have brought Musly to 27 languages. Report bugs and ideas in the [issues](https://github.com/dddevid/Musly/issues), or come and talk on [Discord](https://discord.gg/k9FqpbT65M).
 
 ## License
 
-This project is open source and distributed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** License. See [LICENSE](LICENSE) for details.
-
-> [!IMPORTANT]
-> Do not redistribute or publish this app to commercial application stores.
-
----
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSE) (CC BY-NC-SA 4.0)
 
 <div align="center">
   <sub>Made with ❤️ in Italy by an Albanian developer</sub>
