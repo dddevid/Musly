@@ -33,6 +33,10 @@ A free music player and streaming client for self-hosted libraries, web streams 
 
 You pick one when you first open the app.
 
+- **Self-hosted servers:** browse albums, artists, playlists, genres and favorites.
+- **Web stream:** discover tracks, make local playlists, cache songs on your device and get synced lyrics automatically.
+- **Internet radio:** find live stations by genre or country.
+
 ## Install
 
 Everything is on the [releases page](https://github.com/dddevid/Musly/releases/latest).
@@ -46,10 +50,10 @@ Everything is on the [releases page](https://github.com/dddevid/Musly/releases/l
 | Debian, Ubuntu, Mint | `.deb` |
 | Fedora, RHEL, openSUSE | `.rpm` |
 | Arch, Manjaro | `.pkg.tar.zst` |
-| Any Linux | `.AppImage`, `.snap` or `.tar.gz` |
+| Any Linux | `.AppImage` (one file, no installation), `.snap` or `.tar.gz` (portable) |
 | Samsung TV with Tizen 4.0 or newer (2018 and later) | `.tpk` |
 
-On macOS you can also use Homebrew:
+There is a progressive web client too. On macOS you can also use Homebrew:
 
 ```bash
 brew tap dddevid/musly https://github.com/dddevid/Musly
@@ -64,18 +68,19 @@ brew install --cask musly
 | Area | What it does |
 |---|---|
 | Playback | Gapless playback, ReplayGain, playback speed, repeat modes, sleep timer, a visualizer and radio queues that refill from tracks and artists you like |
-| Lyrics | Time-synced, tap a line to jump to it, inline translation, and a fullscreen view on desktop |
-| Offline | Download tracks, albums and playlists in the quality you choose, local playlists and cache limits |
+| System controls | Lock screen player, media controls and headphone buttons |
+| Lyrics | Time-synced, tap a line to jump to it, inline translation, a fullscreen view with auto-scroll on desktop, and the screen stays on while they are open |
+| Offline | Download tracks, albums and playlists in the quality you choose, local playlists that work without a server, cache limits and storage management |
 | Playlists | Import public Spotify and YouTube Music playlists from their link, without logging in |
-| Casting | UPnP, DLNA and other cast devices on your network |
-| Desktop | Sidebar layout, tray icon, media keys (SMTC on Windows, MPRIS on Linux), Discord Rich Presence and the Spotverlay overlay |
+| Casting | From the app to UPnP, DLNA and other cast devices on your network |
+| Desktop | Its own layout with a sidebar you can collapse, a player bar with playlist and track options, tray icon, media keys (SMTC on Windows, MPRIS on Linux), Discord Rich Presence and the Spotverlay overlay |
 | Look | Material You colors from the album cover or the system, light, dark and OLED black themes |
 | Discovery | Lidarr, MusicBrainz and ListenBrainz |
 | Statistics | Musly Wrapped with your listening time, top genres and a yearly review |
 
 ## Build it yourself
 
-Musly is made with Flutter.
+Musly is made with Flutter and runs natively on desktop, mobile and TV.
 
 ```bash
 git clone https://github.com/dddevid/Musly.git
