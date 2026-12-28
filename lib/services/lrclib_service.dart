@@ -43,28 +43,30 @@ class LrcLibService {
       RegExp(r'\s*Official$', caseSensitive: false);
   static final RegExp _featRegex =
       RegExp(r'(?:feat\.|ft\.|featuring).*$', caseSensitive: false);
+  static final RegExp _bracketsRegex = RegExp(r'[\(\[\{].*?[\)\]\}]');
+  static final RegExp _nonWordRegex =
+      RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
+  static final RegExp _artistSeparatorRegex =
+      RegExp(r'[,;/&]|\b(?:feat|ft|with|x)\b', caseSensitive: false);
 
   static String cleanTitle(String rawTitle) {
-    var title = rawTitle;
+    final dash = rawTitle.indexOf(' - ');
+    final title =
+        _removeNoise(dash < 0 ? rawTitle : rawTitle.substring(dash + 3));
 
-    if (title.contains(' - ')) {
-      final parts = title.split(' - ');
-      if (parts.length >= 2) {
-        title = parts.sublist(1).join(' - ');
-      }
-    }
+    return title.isNotEmpty ? title : rawTitle;
+  }
 
+  static String _removeNoise(String title) {
     for (final reg in _noiseRegexes) {
       title = title.replaceAll(reg, ' ');
     }
 
-    title = title
+    return title
         .replaceAll('"', '')
         .replaceAll("'", '')
         .replaceAll(_multiSpaceRegex, ' ')
         .trim();
-
-    return title.isNotEmpty ? title : rawTitle;
   }
 
   static String cleanArtist(String rawArtist) {
@@ -74,6 +76,77 @@ class LrcLibService {
     artist = artist.replaceAll(_officialRegex, '');
     artist = artist.replaceAll(_featRegex, '');
     return artist.trim().isNotEmpty ? artist.trim() : rawArtist;
+  }
+
+  /// The words of [text] in lower case, with a space around each of them.
+  static String _words(String text) {
+    final words = text
+        .toLowerCase()
+        .replaceAll(RegExp("['’]"), '')
+        .replaceAll(_nonWordRegex, ' ')
+        .trim();
+    return words.isEmpty ? '' : ' $words ';
+  }
+
+  static bool _sameArtist(String a, String b) {
+    final first = _words(a);
+    final second = _words(b);
+    if (first.isEmpty || second.isEmpty) return false;
+    return first.contains(second) ||
+        second.contains(first) ||
+        first.replaceAll(' ', '') == second.replaceAll(' ', '');
+  }
+
+  /// Whether a search result of LRCLIB is the song with this [artist] and
+  /// [title]. The search also returns other songs that share a few words.
+  static bool _isSameSong(
+    Map<String, dynamic> result, {
+    String? artist,
+    required String title,
+  }) {
+    final resultArtist = result['artistName'] as String? ?? '';
+    final resultTitle = result['trackName'] as String? ?? '';
+
+    String withoutBrackets(String text) {
+      final words = _words(_removeNoise(text).replaceAll(_bracketsRegex, ' '));
+      return words.isNotEmpty ? words : _words(text);
+    }
+
+    bool names(String text) => resultArtist
+        .split(_artistSeparatorRegex)
+        .map(_words)
+        .any((name) => name.isNotEmpty && _words(text).contains(name));
+
+    final track = withoutBrackets(resultTitle);
+    if (track.isEmpty) return false;
+
+    var wanted = _words(title);
+    if (!wanted.contains(track)) wanted = withoutBrackets(title);
+    if (!wanted.contains(track)) return false;
+
+    // "Queen - Bohemian Rhapsody" is not a song with the name "Queen", but
+    // "Bad Company - Bad Company" is.
+    final dash = title.indexOf(' - ');
+    final song = dash < 0 ? wanted : withoutBrackets(title.substring(dash + 3));
+    if (wanted != track &&
+        song != track &&
+        _sameArtist(track, resultArtist)) {
+      return false;
+    }
+
+    final isArtist = artist == null || _sameArtist(artist, resultArtist);
+    if (dash < 1) {
+      // The artist of a video is the channel, the real one is in the title.
+      return isArtist || names(wanted.replaceFirst(track, ' '));
+    }
+
+    final beforeDash = title.substring(0, dash);
+    if (_sameArtist(beforeDash, resultArtist) || names(beforeDash)) return true;
+
+    // No artist before the dash, so it has to be the song.
+    final isSong = _words(beforeDash).contains(track) ||
+        track.contains(withoutBrackets(beforeDash));
+    return isSong && (isArtist || names(title.substring(dash + 3)));
   }
 
   Future<Map<String, dynamic>?> searchLyrics({
@@ -90,34 +163,26 @@ class LrcLibService {
     final cleanedArtist =
         (artist != null && artist.isNotEmpty) ? cleanArtist(artist) : null;
     final cacheKey =
-        '${cleanedArtist?.toLowerCase() ?? ''}|${cleanedTitle.toLowerCase()}';
+        '${cleanedArtist?.toLowerCase() ?? ''}|${title.trim().toLowerCase()}'
+        '|${durationSeconds ?? ''}';
 
     if (_cache.containsKey(cacheKey)) {
       return _cache[cacheKey];
     }
 
-    String? extractedArtist;
-    String? extractedTrack;
-    if (title.contains(' - ')) {
-      final parts = title.split(' - ');
-      if (parts.length >= 2) {
-        extractedArtist = cleanArtist(parts[0]);
-        extractedTrack = cleanTitle(parts.sublist(1).join(' - '));
-      }
-    }
+    // " - " follows the artist in the title of a video ("Eminem - Houdini"),
+    // but the song in the tags of a file ("Ogre Battle - Remastered 2011").
+    final dash = title.indexOf(' - ');
+    final beforeDash = dash > 0 ? title.substring(0, dash) : null;
 
-    final getPairs = <MapEntry<String, String>>[];
-    if (extractedArtist != null &&
-        extractedTrack != null &&
-        extractedArtist.isNotEmpty &&
-        extractedTrack.isNotEmpty) {
-      getPairs.add(MapEntry(extractedArtist, extractedTrack));
-    }
-    if (cleanedArtist != null &&
-        cleanedArtist.isNotEmpty &&
-        cleanedTitle.isNotEmpty) {
-      getPairs.add(MapEntry(cleanedArtist, cleanedTitle));
-    }
+    final getPairs = <MapEntry<String, String>>[
+      if (beforeDash != null) MapEntry(cleanArtist(beforeDash), cleanedTitle),
+      if (cleanedArtist != null) ...[
+        MapEntry(cleanedArtist, _removeNoise(title)),
+        if (beforeDash != null && !_sameArtist(beforeDash, cleanedArtist))
+          MapEntry(cleanedArtist, _removeNoise(beforeDash)),
+      ],
+    ]..removeWhere((pair) => pair.key.isEmpty || pair.value.isEmpty);
 
     for (final pair in getPairs) {
       try {
@@ -144,29 +209,14 @@ class LrcLibService {
       } catch (_) {}
     }
 
-    final searchQueries = <String>[];
-    if (extractedArtist != null &&
-        extractedTrack != null &&
-        extractedArtist.isNotEmpty &&
-        extractedTrack.isNotEmpty) {
-      searchQueries.add('$extractedArtist $extractedTrack'.trim());
-    }
-    if (cleanedArtist != null &&
-        cleanedArtist.isNotEmpty &&
-        cleanedTitle.isNotEmpty) {
-      searchQueries.add('$cleanedArtist $cleanedTitle'.trim());
-    }
-    if (cleanedTitle.isNotEmpty && !searchQueries.contains(cleanedTitle)) {
-      searchQueries.add(cleanedTitle);
-    }
-
-    final simpleRaw = title
-        .replaceAll(RegExp(r'[\(\[\{].*?[\)\]\}]'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    if (simpleRaw.isNotEmpty && !searchQueries.contains(simpleRaw)) {
-      searchQueries.add(simpleRaw);
-    }
+    final searchQueries = <String>{
+      for (final pair in getPairs) '${pair.key} ${pair.value}',
+      cleanedTitle,
+      title
+          .replaceAll(_bracketsRegex, ' ')
+          .replaceAll(_multiSpaceRegex, ' ')
+          .trim(),
+    };
 
     for (final query in searchQueries) {
       if (query.isEmpty) continue;
@@ -179,25 +229,21 @@ class LrcLibService {
         );
 
         if (searchResp.statusCode == 200 && searchResp.data is List) {
-          final list = searchResp.data as List;
-          if (list.isNotEmpty) {
-            Map<String, dynamic>? bestMatch;
-            for (final item in list) {
-              if (item is Map<String, dynamic>) {
-                final synced = item['syncedLyrics'] as String?;
-                final plain = item['plainLyrics'] as String?;
-                if (synced != null && synced.trim().isNotEmpty) {
-                  bestMatch = item;
-                  break;
-                } else if (plain != null &&
-                    plain.trim().isNotEmpty &&
-                    bestMatch == null) {
-                  bestMatch = item;
-                }
-              }
+          Map<String, dynamic>? bestMatch;
+          num bestScore = double.infinity;
+          for (final item in searchResp.data as List) {
+            if (item is! Map<String, dynamic> ||
+                !_isSameSong(item, artist: cleanedArtist, title: title)) {
+              continue;
             }
-            bestMatch ??= list.first as Map<String, dynamic>;
+            final score = _score(item, durationSeconds);
+            if (score < bestScore) {
+              bestMatch = item;
+              bestScore = score;
+            }
+          }
 
+          if (bestMatch != null) {
             final result = _parseLrcLibResponse(bestMatch);
             if (result != null) {
               _cache[cacheKey] = result;
@@ -212,6 +258,27 @@ class LrcLibService {
     }
 
     return null;
+  }
+
+  /// Lower is better: synced lyrics first, then the version closest in length.
+  static num _score(Map<String, dynamic> item, int? durationSeconds) {
+    final synced = item['syncedLyrics'] as String?;
+    final plain = item['plainLyrics'] as String?;
+    final hasSynced = synced != null && synced.trim().isNotEmpty;
+    if (!hasSynced && (plain == null || plain.trim().isEmpty)) {
+      return double.infinity;
+    }
+
+    final duration = item['duration'] as num?;
+    final num difference;
+    if (durationSeconds == null) {
+      difference = 0;
+    } else if (duration == null) {
+      difference = 100000;
+    } else {
+      difference = (duration - durationSeconds).abs();
+    }
+    return difference + (hasSynced ? 0 : 1000000);
   }
 
   Map<String, dynamic>? _parseLrcLibResponse(Map<String, dynamic> data) {
