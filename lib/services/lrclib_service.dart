@@ -123,10 +123,18 @@ class LrcLibService {
     var wanted = _words(title);
     if (!wanted.contains(track)) wanted = withoutBrackets(title);
     if (!wanted.contains(track)) return false;
-    if (wanted != track && _sameArtist(track, resultArtist)) return false;
+
+    // "Queen - Bohemian Rhapsody" is not a song with the name "Queen", but
+    // "Bad Company - Bad Company" is.
+    final dash = title.indexOf(' - ');
+    final song = dash < 0 ? wanted : withoutBrackets(title.substring(dash + 3));
+    if (wanted != track &&
+        song != track &&
+        _sameArtist(track, resultArtist)) {
+      return false;
+    }
 
     final isArtist = artist == null || _sameArtist(artist, resultArtist);
-    final dash = title.indexOf(' - ');
     if (dash < 1) {
       // The artist of a video is the channel, the real one is in the title.
       return isArtist || names(wanted.replaceFirst(track, ' '));
@@ -155,7 +163,8 @@ class LrcLibService {
     final cleanedArtist =
         (artist != null && artist.isNotEmpty) ? cleanArtist(artist) : null;
     final cacheKey =
-        '${cleanedArtist?.toLowerCase() ?? ''}|${title.trim().toLowerCase()}';
+        '${cleanedArtist?.toLowerCase() ?? ''}|${title.trim().toLowerCase()}'
+        '|${durationSeconds ?? ''}';
 
     if (_cache.containsKey(cacheKey)) {
       return _cache[cacheKey];
@@ -261,9 +270,14 @@ class LrcLibService {
     }
 
     final duration = item['duration'] as num?;
-    final difference = durationSeconds == null || duration == null
-        ? 0
-        : (duration - durationSeconds).abs();
+    final num difference;
+    if (durationSeconds == null) {
+      difference = 0;
+    } else if (duration == null) {
+      difference = 100000;
+    } else {
+      difference = (duration - durationSeconds).abs();
+    }
     return difference + (hasSynced ? 0 : 1000000);
   }
 

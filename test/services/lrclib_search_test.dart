@@ -17,7 +17,7 @@ class _LocalOnly extends HttpOverrides {
             Socket.startConnect(InternetAddress.loopbackIPv4, port);
 }
 
-Map<String, dynamic> _song(String artist, String track, int duration) => {
+Map<String, dynamic> _song(String artist, String track, int? duration) => {
       'artistName': artist,
       'trackName': track,
       'duration': duration,
@@ -33,6 +33,9 @@ final _songs = [
   _song('Wild Orchid', 'Fire', 209),
   _song('Eminem', 'Houdini', 227),
   _song('Pretenders', 'Hymn to Her', 297),
+  _song('Queen', 'Queen', 100),
+  _song('Bad Company', 'Bad Company (Remastered)', 290),
+  _song('Nena', '99 Luftballons (Demo)', null),
   _song('Nena', '99 Luftballons (Live)', 301),
   _song('Nena', '99 Luftballons (New Version)', 234),
 ];
@@ -124,6 +127,11 @@ void main() {
         await lyrics('Nena', '99 Luftballons', duration: 233),
         '99 Luftballons (New Version) by Nena, 234 s',
       );
+      // Another version of the same song, it must not come from the cache.
+      expect(
+        await lyrics('Nena', '99 Luftballons', duration: 300),
+        '99 Luftballons (Live) by Nena, 301 s',
+      );
     });
 
     test('still understands the titles of videos', () async {
@@ -136,6 +144,11 @@ void main() {
             'TheRover98TB', 'Hymn to Her [Official video] - Pretenders'),
         'Hymn to Her by Pretenders, 297 s',
       );
+      expect(
+        await lyrics('Music Zone', 'Bad Company - Bad Company'),
+        'Bad Company (Remastered) by Bad Company, 290 s',
+      );
+      expect(await lyrics('Music Zone', 'Queen - Queen of Hearts'), isNull);
     });
   });
 }
